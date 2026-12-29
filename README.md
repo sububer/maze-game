@@ -52,6 +52,7 @@ uv run python main.py
 |-----|--------|
 | Arrow keys or WASD | Move player |
 | B | Toggle breadcrumb trail |
+| H | Show or hide a shortest route from the player to the goal |
 | R | Restart with new maze |
 | ESC | Return to menu |
 

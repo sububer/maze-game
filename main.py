@@ -130,6 +130,19 @@ def draw_breadcrumbs(
         surface.blit(crumb, (x - radius, y - radius))
 
 
+def draw_solution(
+    surface: pygame.Surface, maze: Maze, path: list[tuple[int, int]]
+) -> None:
+    """Draw the solo hint and, when requested, the route under the markers."""
+    label = "H: HIDE SOLUTION" if path else "H: SHOW SOLUTION"
+    hint = timer_font_label.render(label, True, cfg.SOLUTION_COLOR)
+    surface.blit(hint, hint.get_rect(center=(cfg.WIDTH // 2, cfg.MASTHEAD // 2)))
+    if len(path) > 1:
+        points = [maze.grid_to_pixel(*cell) for cell in path]
+        width = max(3, int(maze.get_cell_size() / 9))
+        pygame.draw.lines(surface, cfg.SOLUTION_COLOR, False, points, width)
+
+
 def draw_win_screen(surface: pygame.Surface, elapsed: float, move_count: int) -> None:
     """Draw the win overlay with final time and move count."""
     # Semi-transparent overlay
@@ -310,6 +323,7 @@ async def main():
     maze = None
     player = None
     path_history = []
+    solution = []
     breadcrumbs_enabled = True
     timer_start = None
     timer_end = None
@@ -329,6 +343,7 @@ async def main():
                     maze.generate()
                     player = Player(maze.start_pos)
                     path_history = [maze.start_pos]
+                    solution = []
                     breadcrumbs_enabled = menu.breadcrumbs_enabled
                     timer_start = None
                     timer_end = None
@@ -357,6 +372,7 @@ async def main():
                         maze.generate()
                         player = Player(maze.start_pos)
                         path_history = [maze.start_pos]
+                        solution = []
                         breadcrumbs_enabled = menu.breadcrumbs_enabled
                         timer_start = None
                         timer_end = None
@@ -364,6 +380,8 @@ async def main():
                     elif event.key == pygame.K_b:
                         # Toggle breadcrumbs
                         breadcrumbs_enabled = not breadcrumbs_enabled
+                    elif event.key == pygame.K_h:
+                        solution = [] if solution else maze.solution(player.position)
                     elif event.key == pygame.K_ESCAPE:
                         state = GameState.MENU
 
@@ -374,6 +392,8 @@ async def main():
 
                         move_count += 1
                         update_path(path_history, player.position)
+                        if solution:
+                            solution = maze.solution(player.position)
 
                         # Check win condition
                         if player.position == maze.goal_pos:
@@ -388,6 +408,7 @@ async def main():
                         maze.generate()
                         player = Player(maze.start_pos)
                         path_history = [maze.start_pos]
+                        solution = []
                         breadcrumbs_enabled = menu.breadcrumbs_enabled
                         timer_start = None
                         timer_end = None
@@ -465,6 +486,7 @@ async def main():
 
         elif state == GameState.PLAYING:
             display_surface.fill(cfg.BLACK)
+            draw_solution(display_surface, maze, solution)
             maze.draw(display_surface)
             if breadcrumbs_enabled:
                 draw_breadcrumbs(
