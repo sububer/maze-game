@@ -161,6 +161,18 @@ class Maze:
 
         return distances
 
+    def solution(self, start: tuple[int, int]) -> list[tuple[int, int]]:
+        """Return a shortest open route from start to the goal, endpoints included."""
+        distances = self._bfs_distances(self.goal_pos)
+        if start not in distances:
+            return []
+
+        path = [start]
+        while path[-1] != self.goal_pos:
+            neighbors = self._get_neighbors(*path[-1])
+            path.append(min(neighbors, key=distances.__getitem__))
+        return path
+
     def _get_neighbors(self, row: int, col: int) -> list[tuple[int, int]]:
         """Get accessible neighbors (no wall between)."""
         neighbors = []

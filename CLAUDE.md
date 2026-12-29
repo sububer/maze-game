@@ -67,6 +67,7 @@ uv run python -m pygbag --build .
 - W/S: Navigate menu (in addition to arrow keys)
 - Left/Right: Adjust settings values in menu (mode, shade, win score)
 - B: Toggle breadcrumb trail on/off (during solo gameplay)
+- H: Toggle the shortest route to the goal from the current cell (solo only)
 - R: Restart with new maze
 - ESC: Return to menu
 - Enter: Start game or toggle settings (from menu), advance rounds (tag mode)
